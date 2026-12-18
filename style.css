@@ -54,6 +54,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .intro-names span{display:block;font-size:clamp(3.4rem,13vw,5.6rem);letter-spacing:.06em;text-transform:uppercase}
 .intro-names em{display:block;font-size:clamp(2.4rem,7vw,3.4rem);color:var(--gold);font-weight:300;margin:6px 0}
 .intro-fam{font-family:var(--cinzel);font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);margin:44px auto 36px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:390px}
+.full-names{font-family:var(--cinzel);font-weight:400;font-size:clamp(.78rem,2.6vw,1.05rem);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d);margin:22px auto 0;line-height:1.7;max-width:500px}
+.full-names i{font-style:normal;color:var(--gold);margin:0 4px}
+.full-names.light{color:var(--gold-l);margin-top:20px}
 .press-btn{font-family:var(--cinzel);letter-spacing:.2em;font-size:.82rem;text-transform:uppercase;border:1px solid var(--gold-l);border-radius:40px;padding:17px 34px;background:linear-gradient(#fff,#f8f2e8);box-shadow:0 6px 22px rgba(168,130,74,.15);transition:.3s}
 .press-btn:hover{box-shadow:0 8px 28px rgba(168,130,74,.3);transform:translateY(-2px)}
 .press-btn .arr{margin-left:8px}
@@ -88,6 +91,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bars i{width:2px;background:var(--gold-d);height:3px;animation:eq 1s infinite ease-in-out;display:block}
 .bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}
 @keyframes eq{0%,100%{height:2px}50%{height:8px}}
+
+.scroll-fab{position:fixed;right:24px;bottom:98px;z-index:90;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 8px 26px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;color:var(--gold-d);font-size:1.15rem;transition:transform .3s,opacity .3s}
+.scroll-fab:hover{transform:scale(1.07)}
+.scroll-fab .ico-stop{display:none;gap:4px}
+.scroll-fab.scrolling .ico-down{display:none}
+.scroll-fab.scrolling .ico-stop{display:flex}
+.scroll-fab.scrolling{color:#fff;background:var(--gold-d)}
+.ico-stop i{width:4px;height:15px;background:currentColor;border-radius:2px;display:block}
+body.locked .scroll-fab{opacity:0;pointer-events:none}
 
 /* ===== HERO ===== */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden;text-align:center;padding:130px 0 90px}
@@ -256,6 +268,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .scripture{padding:56px 22px}
   .info b{font-size:.95rem}
   .music-fab{right:16px;bottom:16px;width:54px;height:54px}
+  .scroll-fab{right:16px;bottom:80px;width:46px;height:46px;font-size:1rem}
 }
 @media (max-width:420px){
   .timer{gap:8px}

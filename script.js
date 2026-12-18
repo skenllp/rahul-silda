@@ -28,8 +28,65 @@
   });
   var wasPlaying = false;
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { wasPlaying = !audio.paused; audio.pause(); }
+    if (document.hidden) { wasPlaying = !audio.paused; audio.pause(); stopAuto(); }
     else if (wasPlaying) { audio.play().catch(function () {}); }
+  });
+
+  /* ---------- Auto scroll ---------- */
+  var scrollBtn = $('scrollBtn');
+  var SPEED = 52;                 // pixels per second
+  var autoOn = false, rafId = null, lastT = 0, target = 0, startTimer = null;
+  var root = document.documentElement;
+
+  function maxScroll() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function step(t) {
+    if (!autoOn) return;
+    if (!lastT) lastT = t;
+    var dt = Math.min(t - lastT, 100) / 1000;
+    lastT = t;
+    var limit = maxScroll();
+    target = Math.min(target + SPEED * dt, limit);
+    window.scrollTo(0, Math.round(target));
+    if (target >= limit - 0.5) { stopAuto(); return; }
+    rafId = requestAnimationFrame(step);
+  }
+  function startAuto() {
+    if (autoOn || body.classList.contains('locked')) return;
+    if (window.scrollY >= maxScroll() - 1) window.scrollTo(0, 0);
+    autoOn = true; lastT = 0; target = window.scrollY;
+    root.style.scrollBehavior = 'auto';   // our per-frame scrolling must not animate
+    scrollBtn.classList.add('scrolling');
+    scrollBtn.setAttribute('aria-pressed', 'true');
+    scrollBtn.title = 'Stop Auto Scroll';
+    rafId = requestAnimationFrame(step);
+  }
+  function stopAuto() {
+    clearTimeout(startTimer);
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    autoOn = false;
+    root.style.scrollBehavior = '';
+    scrollBtn.classList.remove('scrolling');
+    scrollBtn.setAttribute('aria-pressed', 'false');
+    scrollBtn.title = 'Auto Scroll';
+  }
+  scrollBtn.addEventListener('click', function () {
+    if (autoOn) stopAuto(); else startAuto();
+  });
+
+  // Any manual navigation stops it (clicks on the button itself are handled above)
+  ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) {
+      if (autoOn && !(e.target && e.target.closest && e.target.closest('#scrollBtn'))) stopAuto();
+    }, { passive: true });
+  });
+  window.addEventListener('keydown', function (e) {
+    if (!autoOn) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape'].indexOf(e.key) > -1) stopAuto();
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function () { if (autoOn) stopAuto(); });
   });
 
   /* ---------- Intro / replay ---------- */
@@ -45,9 +102,14 @@
     window.scrollTo(0, 0);
     playMusic();
     heroIn();
+    clearTimeout(startTimer);
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      startTimer = setTimeout(startAuto, 4000);
+    }
   }
   function replay(e) {
     if (e) e.preventDefault();
+    stopAuto();
     closeMobile();
     window.scrollTo(0, 0);
     body.classList.add('locked');
@@ -120,6 +182,7 @@
     lbCount.textContent = pad(idx + 1) + ' / ' + pad(sources.length);
   }
   function openLb(i) {
+    stopAuto();
     single = false;
     $('lbPrev').style.display = $('lbNext').style.display = '';
     lbCount.style.display = '';
@@ -128,6 +191,7 @@
     body.style.overflow = 'hidden';
   }
   function openSingle(src) {
+    stopAuto();
     single = true;
     lbImg.src = src;
     $('lbPrev').style.display = $('lbNext').style.display = 'none';
