@@ -34,7 +34,7 @@
 
   /* ---------- Auto scroll ---------- */
   var scrollBtn = $('scrollBtn');
-  var SPEED = 52;                 // pixels per second
+  var SPEED = 104;                // pixels per second
   var autoOn = false, rafId = null, lastT = 0, target = 0, startTimer = null;
   var root = document.documentElement;
 
